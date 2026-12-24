@@ -1,1 +1,1833 @@
+<!doctype html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#f5f5f7">
+<link rel="manifest" href="./manifest.webmanifest">
+<title>詞境 Lyric Space</title>
 
+<style>
+*{box-sizing:border-box}
+:root{
+  --bg:#f5f5f7;
+  --card:#fff;
+  --text:#1d1d1f;
+  --muted:#77777d;
+  --line:#e7e7eb;
+  --accent:#007aff;
+  --highlight:#fff0a8;
+}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Noto Sans TC",Arial,sans-serif;
+}
+[hidden]{display:none!important}
+button,input,textarea,select{font:inherit}
+button{
+  border:0;
+  border-radius:14px;
+  padding:12px 16px;
+  min-height:44px;
+  background:#ededf0;
+  color:var(--text);
+  cursor:pointer;
+}
+button:disabled{opacity:.55}
+input,textarea,select{
+  width:100%;
+  border:1px solid var(--line);
+  border-radius:13px;
+  padding:12px;
+  margin:7px 0 14px;
+  background:var(--card);
+  color:var(--text);
+}
+textarea{
+  min-height:180px;
+  resize:vertical;
+  line-height:1.8;
+  white-space:pre-wrap;
+}
+label{font-size:14px;font-weight:600}
+main{
+  width:min(100%,1050px);
+  margin:auto;
+  padding:22px 18px 100px;
+}
+h1{font-size:32px;margin:10px 0}
+h2{font-size:21px;margin:22px 0 12px}
+.muted{color:var(--muted);font-size:14px}
+.card{
+  background:var(--card);
+  border-radius:20px;
+  padding:18px;
+  box-shadow:0 3px 16px #00000008;
+}
+.primary{background:var(--accent);color:white;font-weight:650}
+.row{display:flex;gap:10px;align-items:center}
+.row>*{flex:1;min-width:0}
+.grid{
+  display:grid;
+  grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:14px;
+}
+.song-card{
+  text-align:left;
+  padding:0;
+  background:var(--card);
+  overflow:hidden;
+}
+.cover{
+  display:block;
+  width:100%;
+  aspect-ratio:1;
+  object-fit:cover;
+  background:#e5e5e9;
+}
+.song-info{padding:11px}
+.song-title{
+  font-weight:650;
+  overflow:hidden;
+  white-space:nowrap;
+  text-overflow:ellipsis;
+}
+.song-sub{font-size:13px;color:var(--muted);margin-top:4px}
+nav{
+  position:fixed;
+  z-index:5;
+  bottom:0;left:0;right:0;
+  display:flex;
+  justify-content:center;
+  background:#ffffffed;
+  border-top:1px solid var(--line);
+  padding:7px 6px calc(7px + env(safe-area-inset-bottom));
+}
+nav button{
+  flex:1;
+  max-width:180px;
+  background:transparent;
+  color:var(--muted);
+  font-size:12px;
+  padding:5px 2px;
+}
+nav button b{display:block;font-size:22px;margin-bottom:3px}
+nav button.active{color:var(--accent)}
+.tabs{
+  display:flex;
+  gap:6px;
+  overflow:auto;
+  padding:4px;
+  background:#ececf0;
+  border-radius:14px;
+}
+.tabs button{
+  flex:1;
+  white-space:nowrap;
+  background:transparent;
+  padding:10px 12px;
+}
+.tabs button.active{background:var(--card);color:var(--accent)}
+.lyrics{
+  white-space:pre-wrap;
+  overflow-wrap:anywhere;
+  line-height:1.8;
+  font-size:var(--lyrics-size,18px);
+  min-height:180px;
+  padding:8px 2px;
+}
+dialog{
+  width:min(94%,560px);
+  max-height:90dvh;
+  border:0;
+  border-radius:22px;
+  padding:20px;
+  color:var(--text);
+  background:var(--card);
+  overflow:auto;
+}
+dialog::backdrop{background:#0006}
+#notice{
+  position:fixed;
+  z-index:10;
+  top:16px;
+  left:50%;
+  transform:translateX(-50%);
+  padding:12px 18px;
+  border-radius:22px;
+  background:#222;
+  color:white;
+  max-width:90vw;
+}
+.empty{
+  grid-column:1/-1;
+  text-align:center;
+  color:var(--muted);
+  padding:35px 10px;
+}
+@media(min-width:650px){
+  main{padding:30px 28px 110px}
+  .grid{grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+}
+@media(min-width:950px){
+  .grid{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
+</style>
+</head>
+
+<body>
+
+<main>
+
+<section id="login" class="card">
+  <h1>🎵 詞境</h1>
+  <p class="muted">記下每一句歌詞，也記下你自己的理解。</p>
+
+  <label for="email">電郵地址</label>
+  <input id="email" type="email"
+    autocomplete="email"
+    placeholder="you@example.com">
+
+  <label for="password">密碼</label>
+  <input id="password" type="password"
+    autocomplete="current-password"
+    placeholder="至少 6 個字元">
+
+  <button id="signIn" class="primary"
+    style="width:100%">登入</button>
+
+  <button id="signUp"
+    style="width:100%;margin-top:10px">
+    建立新帳戶
+  </button>
+
+  <p id="loginMsg" class="muted"></p>
+</section>
+
+<section id="app" hidden>
+
+  <header class="row">
+    <div>
+      <h1 id="pageTitle">詞境</h1>
+      <p id="subtitle" class="muted">
+        記錄你與歌曲之間的理解。
+      </p>
+    </div>
+    <button id="openSettings" type="button">⚙️</button>
+  </header>
+
+  <section id="homePage">
+
+    <button id="openCreate" class="primary"
+      style="width:100%">
+      ＋ 新增歌曲
+    </button>
+
+    <input id="homeSearch"
+      placeholder="搜尋歌曲、歌手、專輯或歌詞…"
+      aria-label="搜尋歌曲">
+
+    <div class="row">
+      <div class="card" style="text-align:center">
+        <strong id="totalCount">0</strong>
+        <div class="muted">全部歌曲</div>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <strong id="translatedCount">0</strong>
+        <div class="muted">已有翻譯</div>
+      </div>
+
+      <div class="card" style="text-align:center">
+        <strong id="favoriteCount">0</strong>
+        <div class="muted">我的最愛</div>
+      </div>
+    </div>
+
+    <h2>最近編輯</h2>
+    <div id="recentSongs" class="grid"></div>
+
+    <h2>我的最愛</h2>
+    <div id="favoriteSongs" class="grid"></div>
+
+  </section>
+
+  <section id="libraryPage" hidden>
+
+    <div class="row">
+      <select id="languageFilter"
+        aria-label="依語言篩選">
+        <option value="">所有語言</option>
+        <option value="韓文">韓文</option>
+        <option value="日文">日文</option>
+        <option value="英文">英文</option>
+        <option value="中文">中文</option>
+        <option value="其他">其他</option>
+      </select>
+
+      <select id="librarySort"
+        aria-label="排序">
+        <option value="recent">最近編輯</option>
+        <option value="title">歌曲名稱</option>
+        <option value="artist">歌手名稱</option>
+        <option value="favorite">只顯示最愛</option>
+      </select>
+    </div>
+
+    <div id="librarySongs" class="grid"></div>
+
+  </section>
+
+  <section id="favoritesPage" hidden>
+
+    <h2>喜愛的歌詞句子</h2>
+    <div id="favoriteLines"></div>
+
+    <h2>我的最愛歌曲</h2>
+    <div id="allFavoriteSongs" class="grid"></div>
+
+  </section>
+
+  <section id="playlistsPage" hidden>
+
+    <div class="row">
+      <h2 style="flex:1">我的歌單</h2>
+      <button id="createPlaylist">＋ 新增歌單</button>
+    </div>
+
+    <div id="playlists"></div>
+
+  </section>
+
+  <section id="profilePage" hidden>
+
+    <div class="card">
+      <h2>我的帳戶</h2>
+      <p id="userEmail"></p>
+
+      <button id="syncData" class="primary"
+        style="width:100%">
+        重新同步資料
+      </button>
+
+      <button id="exportData"
+        style="width:100%;margin-top:10px">
+        匯出我的資料
+      </button>
+
+      <button id="signOut" class="danger"
+        style="width:100%;margin-top:10px">
+        登出
+      </button>
+    </div>
+
+    <div class="card" style="margin-top:16px">
+      <h2>關於詞境</h2>
+      <p class="muted">
+        詞境 Lyric Space<br>
+        記錄原文、機器翻譯和自己的理解。
+      </p>
+    </div>
+
+  </section>
+
+</section>
+
+</main>
+
+<nav id="navigation" hidden>
+  <button data-page="home" class="active">
+    <b>⌂</b>首頁
+  </button>
+
+  <button data-page="library">
+    <b>▤</b>歌庫
+  </button>
+
+  <button data-page="favorites">
+    <b>♡</b>收藏
+  </button>
+
+  <button data-page="playlists">
+    <b>☷</b>歌單
+  </button>
+
+  <button data-page="profile">
+    <b>♙</b>我的
+  </button>
+</nav>
+
+<dialog id="songEditor">
+
+  <button id="closeEditor" type="button">
+    關閉
+  </button>
+
+  <h2 id="editorHeading">新增歌曲</h2>
+
+  <label for="songTitle">歌曲名稱</label>
+  <input id="songTitle" required
+    placeholder="輸入歌曲名稱">
+
+  <label for="songArtist">歌手名稱</label>
+  <input id="songArtist"
+    placeholder="輸入歌手名稱">
+
+  <label for="songAlbum">專輯名稱</label>
+  <input id="songAlbum"
+    placeholder="輸入專輯名稱">
+
+  <label for="songLanguage">歌曲語言</label>
+  <select id="songLanguage">
+    <option value="">尚未選擇</option>
+    <option value="韓文">韓文</option>
+    <option value="日文">日文</option>
+    <option value="英文">英文</option>
+    <option value="中文">中文</option>
+    <option value="其他">其他</option>
+  </select>
+
+  <label for="songReleaseDate">發行日期</label>
+  <input id="songReleaseDate" type="date">
+
+  <label for="songCover">封面網址</label>
+  <input id="songCover" type="url"
+    placeholder="可選填圖片網址">
+
+  <label for="songSource">資料來源網址</label>
+  <input id="songSource" type="url"
+    placeholder="可選填歌曲資料網址">
+
+  <label>
+    <input id="songFavorite" type="checkbox">
+    加入我的最愛
+  </label>
+
+  <br><br>
+
+  <button id="saveSong" class="primary"
+    style="width:100%">
+    儲存歌曲
+  </button>
+
+  <button id="deleteSong" class="danger"
+    style="width:100%;margin-top:10px"
+    hidden>
+    刪除歌曲
+  </button>
+
+  <p id="editorError" role="alert"></p>
+
+</dialog>
+
+<dialog id="lyricsViewer">
+
+  <div class="row">
+    <button id="closeViewer" type="button">‹ 返回</button>
+    <button id="toggleFavorite" type="button">♡</button>
+    <button id="editSong" type="button">編輯</button>
+  </div>
+
+  <div id="viewerHeader" class="card"
+    style="margin-top:12px">
+  </div>
+
+  <div class="tabs" style="margin-top:16px">
+    <button data-lyric-page="original"
+      class="active">
+      原文歌詞
+    </button>
+
+    <button data-lyric-page="machine">
+      機器翻譯
+    </button>
+
+    <button data-lyric-page="personal">
+      我的翻譯
+    </button>
+  </div>
+
+  <div class="row" style="margin-top:10px">
+    <button id="openCompare">對照模式</button>
+    <button id="editLyrics">編輯此頁</button>
+  </div>
+
+  <p id="pageUpdated" class="muted"></p>
+
+  <article id="lyricsContent"
+    class="lyrics"></article>
+
+  <div id="viewerNotes" class="card"
+    style="margin-top:18px">
+  </div>
+
+</dialog>
+
+<dialog id="lyricsEditor">
+
+  <button id="closeLyricsEditor" type="button">
+    關閉
+  </button>
+
+  <h2 id="lyricsEditorHeading">編輯歌詞</h2>
+
+  <p class="muted">
+    你可以保留原有換行。儲存前會自動保存上一個版本。
+  </p>
+
+  <textarea id="lyricsText"
+    placeholder="在這裡貼上或輸入內容…"></textarea>
+
+  <div class="row">
+    <button id="insertHighlight" type="button">
+      螢光標記
+    </button>
+
+    <button id="addAnnotation" type="button">
+      新增註解
+    </button>
+
+    <button id="addFavoriteLine" type="button">
+      收藏句子
+    </button>
+  </div>
+
+  <button id="saveLyrics" class="primary"
+    style="width:100%;margin-top:14px">
+    儲存此頁
+  </button>
+
+  <p id="lyricsEditorError" role="alert"></p>
+
+</dialog>
+
+<dialog id="compareDialog">
+
+  <div class="row">
+    <h2 style="flex:1">對照模式</h2>
+    <button id="closeCompare">關閉</button>
+  </div>
+
+  <div class="row">
+    <select id="compareLeft">
+      <option value="original">原文歌詞</option>
+      <option value="machine">機器翻譯</option>
+      <option value="personal">我的翻譯</option>
+    </select>
+
+    <select id="compareRight">
+      <option value="personal">我的翻譯</option>
+      <option value="original">原文歌詞</option>
+      <option value="machine">機器翻譯</option>
+    </select>
+  </div>
+
+  <label>
+    <input id="syncScroll" type="checkbox" checked>
+    同步捲動
+  </label>
+
+  <div id="compareColumns" class="row"
+    style="align-items:flex-start">
+  </div>
+
+</dialog>
+
+<dialog id="settingsDialog">
+
+  <div class="row">
+    <h2 style="flex:1">外觀設定</h2>
+    <button id="closeSettings">關閉</button>
+  </div>
+
+  <label for="themeSelect">主題</label>
+  <select id="themeSelect">
+    <option value="light">淺色</option>
+    <option value="dark">深色</option>
+    <option value="cream">奶油色</option>
+    <option value="lavender">淡紫色</option>
+    <option value="sage">鼠尾草綠</option>
+  </select>
+
+  <label for="accentColor">主要顏色</label>
+  <input id="accentColor" type="color"
+    value="#007aff">
+
+  <label for="backgroundColor">背景顏色</label>
+  <input id="backgroundColor" type="color"
+    value="#f5f5f7">
+
+  <label for="textColor">文字顏色</label>
+  <input id="textColor" type="color"
+    value="#1d1d1f">
+
+  <label for="fontSize">歌詞字體大小</label>
+  <input id="fontSize" type="range"
+    min="14" max="30" value="18">
+
+  <label for="lineSpacing">歌詞行距</label>
+  <input id="lineSpacing" type="range"
+    min="1.2" max="3" step="0.1" value="1.8">
+
+  <button id="saveSettings" class="primary"
+    style="width:100%">
+    儲存外觀設定
+  </button>
+
+</dialog>
+
+<div id="notice" role="status" hidden></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+const SUPABASE_URL = "https://xthsglhgvtrvajcnraih.supabase.co";
+const SUPABASE_KEY = "sb_publishable_-NjNvnbBA62lXWaeu0IXjQ_M3LcN5G9";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+const $ = id => document.getElementById(id);
+
+let user = null;
+let songs = [];
+let currentSong = null;
+let currentPage = "original";
+let currentPlaylist = null;
+let editingSong = null;
+let saveTimer = null;
+
+const lyricPages = ["original", "machine", "personal"];
+
+const pageNames = {
+  home: "詞境",
+  library: "我的歌庫",
+  favorites: "我的收藏",
+  playlists: "我的歌單",
+  profile: "我的帳戶"
+};
+
+const themes = {
+  light: {
+    background: "#f5f5f7",
+    text: "#1d1d1f",
+    accent: "#007aff"
+  },
+  dark: {
+    background: "#171719",
+    text: "#f5f5f7",
+    accent: "#5aa9ff"
+  },
+  cream: {
+    background: "#fbf4e6",
+    text: "#342c24",
+    accent: "#b97842"
+  },
+  lavender: {
+    background: "#f4f0fb",
+    text: "#29233a",
+    accent: "#7655c7"
+  },
+  sage: {
+    background: "#eef5ef",
+    text: "#243229",
+    accent: "#4b8b62"
+  }
+};
+
+function showNotice(message) {
+  $("notice").textContent = message;
+  $("notice").hidden = false;
+
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(() => {
+    $("notice").hidden = true;
+  }, 3000);
+}
+
+function safeText(value) {
+  return value == null ? "" : String(value);
+}
+
+function formatDate(value) {
+  if (!value) return "";
+
+  return new Date(value).toLocaleDateString(
+    "zh-Hant-HK",
+    {
+      year: "numeric",
+      month: "2-digit",
+      day: "2-digit"
+    }
+  );
+}
+
+function emptyMessage(message) {
+  const item = document.createElement("div");
+  item.className = "empty";
+  item.textContent = message;
+  return item;
+}
+
+function coverElement(url, title) {
+  if (url && /^https?:\/\//i.test(url)) {
+    const image = document.createElement("img");
+    image.className = "cover";
+    image.src = url;
+    image.alt = title || "歌曲封面";
+    image.loading = "lazy";
+
+    image.onerror = () => {
+      image.replaceWith(coverPlaceholder());
+    };
+
+    return image;
+  }
+
+  return coverPlaceholder();
+}
+
+function coverPlaceholder() {
+  const item = document.createElement("div");
+  item.className = "cover";
+  item.style.display = "grid";
+  item.style.placeItems = "center";
+  item.style.fontSize = "42px";
+  item.textContent = "🎵";
+  return item;
+}
+
+function hasTranslation(song) {
+  return Boolean(
+    safeText(song.machine_translation).trim() ||
+    safeText(song.personal_translation).trim()
+  );
+}
+
+function songCard(song) {
+  const button = document.createElement("button");
+  button.type = "button";
+  button.className = "song-card";
+
+  const info = document.createElement("div");
+  info.className = "song-info";
+
+  const title = document.createElement("div");
+  title.className = "song-title";
+  title.textContent = song.title || "未命名歌曲";
+
+  const artist = document.createElement("div");
+  artist.className = "song-sub";
+  artist.textContent = song.artist || "未填寫歌手";
+
+  const state = document.createElement("div");
+  state.className = "song-sub";
+
+  if (song.is_favorite) {
+    state.textContent = "♥ 我的最愛";
+  } else if (hasTranslation(song)) {
+    state.textContent = "● 已有翻譯";
+  } else if (song.original_lyrics) {
+    state.textContent = "● 已有原文";
+  } else {
+    state.textContent = "○ 尚未整理";
+  }
+
+  info.append(title, artist, state);
+  button.append(coverElement(song.cover_url, song.title), info);
+  button.onclick = () => openViewer(song);
+
+  return button;
+}
+
+function drawSongGrid(id, list, message = "暫時沒有歌曲") {
+  const area = $(id);
+  area.replaceChildren();
+
+  if (!list.length) {
+    area.append(emptyMessage(message));
+    return;
+  }
+
+  list.forEach(song => area.append(songCard(song)));
+}
+
+function searchSongs(list, query) {
+  const text = query.trim().toLowerCase();
+
+  if (!text) return list;
+
+  return list.filter(song => {
+    const combined = [
+      song.title,
+      song.artist,
+      song.album,
+      song.language,
+      song.original_lyrics,
+      song.machine_translation,
+      song.personal_translation,
+      song.personal_notes
+    ].map(safeText).join(" ").toLowerCase();
+
+    return combined.includes(text);
+  });
+}
+
+function renderHome() {
+  const query = $("homeSearch").value;
+  const filtered = searchSongs(songs, query);
+
+  const recent = [...filtered]
+    .sort((a, b) =>
+      new Date(b.updated_at) - new Date(a.updated_at)
+    )
+    .slice(0, 12);
+
+  const favorites = filtered
+    .filter(song => song.is_favorite)
+    .slice(0, 12);
+
+  const translated = songs.filter(hasTranslation).length;
+  const favoriteCount = songs.filter(song => song.is_favorite).length;
+
+  $("totalCount").textContent = songs.length;
+  $("translatedCount").textContent = translated;
+  $("favoriteCount").textContent = favoriteCount;
+
+  drawSongGrid("recentSongs", recent, "還沒有歌曲紀錄");
+  drawSongGrid("favoriteSongs", favorites, "還沒有收藏歌曲");
+}
+
+function renderLibrary() {
+  const query = $("homeSearch").value;
+  const language = $("languageFilter").value;
+  const sort = $("librarySort").value;
+
+  let list = searchSongs(songs, query);
+
+  if (language) {
+    list = list.filter(song => song.language === language);
+  }
+
+  if (sort === "title") {
+    list.sort((a, b) =>
+      safeText(a.title).localeCompare(
+        safeText(b.title),
+        "zh-Hant"
+      )
+    );
+  }
+
+  if (sort === "artist") {
+    list.sort((a, b) =>
+      safeText(a.artist).localeCompare(
+        safeText(b.artist),
+        "zh-Hant"
+      )
+    );
+  }
+
+  if (sort === "favorite") {
+    list = list.filter(song => song.is_favorite);
+  }
+
+  if (sort === "recent") {
+    list.sort((a, b) =>
+      new Date(b.updated_at) - new Date(a.updated_at)
+    );
+  }
+
+  drawSongGrid("librarySongs", list, "找不到符合的歌曲");
+}
+
+function renderFavorites() {
+  const favoriteSongs = songs.filter(song => song.is_favorite);
+  drawSongGrid(
+    "allFavoriteSongs",
+    favoriteSongs,
+    "還沒有收藏歌曲"
+  );
+
+  const area = $("favoriteLines");
+  area.replaceChildren();
+
+  if (!favoriteSongs.length) {
+    area.append(emptyMessage("還沒有收藏的歌詞句子"));
+  } else {
+    area.append(
+      emptyMessage(
+        "你收藏的歌詞句子會在這裡顯示。"
+      )
+    );
+  }
+}
+
+function renderAll() {
+  renderHome();
+  renderLibrary();
+  renderFavorites();
+}
+
+function showPage(name) {
+  Object.keys(pageNames).forEach(pageName => {
+    const section = $(pageName + "Page");
+    if (section) section.hidden = pageName !== name;
+  });
+
+  $("pageTitle").textContent = pageNames[name] || "詞境";
+  $("subtitle").hidden = name !== "home";
+
+  document.querySelectorAll("nav button").forEach(button => {
+    button.classList.toggle(
+      "active",
+      button.dataset.page === name
+    );
+  });
+
+  window.scrollTo(0, 0);
+}
+
+document.querySelectorAll("nav button").forEach(button => {
+  button.onclick = () => showPage(button.dataset.page);
+});
+
+$("openCreate").onclick = () => openSongEditor();
+
+$("homeSearch").oninput = () => {
+  renderHome();
+  renderLibrary();
+};
+
+$("languageFilter").onchange = renderLibrary;
+$("librarySort").onchange = renderLibrary;
+
+async function loadSongs() {
+  if (!user) return;
+
+  const { data, error } = await db
+    .from("lyric_songs")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false });
+
+  if (error) {
+    showNotice("讀取歌曲失敗：" + error.message);
+    return;
+  }
+
+  songs = data || [];
+  renderAll();
+}
+
+async function saveUserSettings(settings) {
+  if (!user) return;
+
+  const payload = {
+    user_id: user.id,
+    ...settings,
+    updated_at: new Date().toISOString()
+  };
+
+  const { error } = await db
+    .from("lyric_user_settings")
+    .upsert(payload, { onConflict: "user_id" });
+
+  if (error) {
+    showNotice("外觀設定儲存失敗");
+  }
+}
+
+async function loadUserSettings() {
+  if (!user) return;
+
+  const { data, error } = await db
+    .from("lyric_user_settings")
+    .select("*")
+    .eq("user_id", user.id)
+    .maybeSingle();
+
+  if (error || !data) return;
+
+  applySettings(data);
+
+  $("themeSelect").value = data.theme || "light";
+  $("accentColor").value = data.accent_color || "#007aff";
+  $("backgroundColor").value =
+    data.background_color || "#f5f5f7";
+  $("textColor").value = data.text_color || "#1d1d1f";
+  $("fontSize").value = data.font_size || 18;
+  $("lineSpacing").value = data.line_spacing || 1.8;
+  $("syncScroll").checked = data.sync_scroll !== false;
+}
+
+function applySettings(settings) {
+  const root = document.documentElement;
+  const theme = themes[settings.theme] || themes.light;
+
+  root.style.setProperty(
+    "--bg",
+    settings.background_color || theme.background
+  );
+
+  root.style.setProperty(
+    "--text",
+    settings.text_color || theme.text
+  );
+
+  root.style.setProperty(
+    "--accent",
+    settings.accent_color || theme.accent
+  );
+
+  root.style.setProperty(
+    "--lyrics-size",
+    `${settings.font_size || 18}px`
+  );
+
+  root.style.setProperty(
+    "--lyrics-line-height",
+    settings.line_spacing || 1.8
+  );
+}
+
+$("openSettings").onclick = () => {
+  $("settingsDialog").showModal();
+};
+
+$("closeSettings").onclick = () => {
+  $("settingsDialog").close();
+};
+
+$("themeSelect").onchange = () => {
+  const theme = themes[$("themeSelect").value] || themes.light;
+
+  $("accentColor").value = theme.accent;
+  $("backgroundColor").value = theme.background;
+  $("textColor").value = theme.text;
+
+  applySettings({
+    theme: $("themeSelect").value,
+    accent_color: theme.accent,
+    background_color: theme.background,
+    text_color: theme.text,
+    font_size: Number($("fontSize").value),
+    line_spacing: Number($("lineSpacing").value)
+  });
+};
+
+$("saveSettings").onclick = async () => {
+  const settings = {
+    theme: $("themeSelect").value,
+    accent_color: $("accentColor").value,
+    background_color: $("backgroundColor").value,
+    text_color: $("textColor").value,
+    font_size: Number($("fontSize").value),
+    line_spacing: Number($("lineSpacing").value),
+    sync_scroll: $("syncScroll").checked
+  };
+
+  applySettings(settings);
+  await saveUserSettings(settings);
+  $("settingsDialog").close();
+  showNotice("外觀設定已儲存");
+};
+
+async function authenticate(signUp) {
+  const email = $("email").value.trim();
+  const password = $("password").value;
+
+  if (!email || password.length < 6) {
+    $("loginMsg").textContent =
+      "請輸入電郵及至少 6 個字元的密碼。";
+    return;
+  }
+
+  $("loginMsg").textContent = "處理中…";
+
+  const result = signUp
+    ? await db.auth.signUp({
+        email,
+        password,
+        options: {
+          emailRedirectTo:
+            location.origin + location.pathname
+        }
+      })
+    : await db.auth.signInWithPassword({
+        email,
+        password
+      });
+
+  if (result.error) {
+    $("loginMsg").textContent = result.error.message;
+    return;
+  }
+
+  $("password").value = "";
+
+  $("loginMsg").textContent = signUp &&
+    !result.data.session
+      ? "請到電郵信箱確認註冊，再回到詞境登入。"
+      : "";
+}
+
+$("signIn").onclick = () => authenticate(false);
+$("signUp").onclick = () => authenticate(true);
+
+$("signOut").onclick = async () => {
+  const { error } = await db.auth.signOut({
+    scope: "local"
+  });
+
+  if (error) showNotice(error.message);
+};
+
+$("syncData").onclick = async () => {
+  await loadSongs();
+  await loadUserSettings();
+  showNotice("資料已同步");
+};
+
+db.auth.onAuthStateChange((event, session) => {
+  user = session?.user || null;
+
+  $("login").hidden = !!user;
+  $("app").hidden = !user;
+  $("navigation").hidden = !user;
+  $("userEmail").textContent = user?.email || "";
+
+  if (!user) {
+    songs = [];
+    return;
+  }
+
+  showPage("home");
+  setTimeout(async () => {
+    await loadSongs();
+    await loadUserSettings();
+  }, 0);
+});
+
+const lyricFields = {
+  original: "original_lyrics",
+  machine: "machine_translation",
+  personal: "personal_translation"
+};
+
+const lyricLabels = {
+  original: "原文歌詞",
+  machine: "機器翻譯",
+  personal: "我的理解翻譯"
+};
+
+function openSongEditor(song = null) {
+  editingSong = song;
+  $("editorHeading").textContent = song ? "編輯歌曲資料" : "新增歌曲";
+  $("songTitle").value = song?.title || "";
+  $("songArtist").value = song?.artist || "";
+  $("songAlbum").value = song?.album || "";
+  $("songLanguage").value = song?.language || "";
+  $("songReleaseDate").value = song?.release_date || "";
+  $("songCover").value = song?.cover_url || "";
+  $("songSource").value = song?.source_url || "";
+  $("songFavorite").checked = Boolean(song?.is_favorite);
+  $("deleteSong").hidden = !song;
+  $("editorError").textContent = "";
+  $("songEditor").showModal();
+}
+
+$("closeEditor").onclick = () => $("songEditor").close();
+
+$("saveSong").onclick = async () => {
+  if (!user) return;
+
+  const title = $("songTitle").value.trim();
+  const errorBox = $("editorError");
+  errorBox.textContent = "";
+
+  if (!title) {
+    errorBox.textContent = "請輸入歌曲名稱。";
+    $("songTitle").focus();
+    return;
+  }
+
+  const cover = $("songCover").value.trim();
+  const source = $("songSource").value.trim();
+
+  if ([cover, source].some(url => url && !/^https?:\/\//i.test(url))) {
+    errorBox.textContent = "網址請以 https:// 或 http:// 開頭。";
+    return;
+  }
+
+  const owner = user.id;
+  const id = editingSong?.id;
+  const payload = {
+    user_id: owner,
+    title,
+    artist: $("songArtist").value.trim(),
+    album: $("songAlbum").value.trim(),
+    language: $("songLanguage").value,
+    release_date: $("songReleaseDate").value,
+    cover_url: cover,
+    source_url: source,
+    is_favorite: $("songFavorite").checked,
+    updated_at: new Date().toISOString()
+  };
+
+  $("saveSong").disabled = true;
+  const { data, error } = id
+    ? await db.from("lyric_songs").update(payload)
+        .eq("id", id).eq("user_id", owner).select().single()
+    : await db.from("lyric_songs").insert(payload).select().single();
+  $("saveSong").disabled = false;
+
+  if (user?.id !== owner) return;
+  if (error) {
+    errorBox.textContent = "儲存失敗：" + error.message;
+    return;
+  }
+
+  $("songEditor").close();
+  showNotice("歌曲已儲存");
+  openViewer(data, id && currentSong?.id === id ? currentPage : "original");
+  await loadSongs();
+};
+
+$("deleteSong").onclick = async () => {
+  if (!user || !editingSong?.id) return;
+  if (!confirm("刪除這首歌及其歌詞、版本紀錄和註解？")) return;
+
+  const owner = user.id;
+  const id = editingSong.id;
+  $("deleteSong").disabled = true;
+  const { error } = await db.from("lyric_songs").delete()
+    .eq("id", id).eq("user_id", owner);
+  $("deleteSong").disabled = false;
+
+  if (user?.id !== owner) return;
+  if (error) {
+    $("editorError").textContent = "刪除失敗：" + error.message;
+    return;
+  }
+
+  $("songEditor").close();
+  if (currentSong?.id === id) {
+    $("lyricsViewer").close();
+    currentSong = null;
+  }
+  showNotice("歌曲已刪除");
+  await loadSongs();
+};
+
+function openViewer(song, page = "original") {
+  currentSong = song;
+  currentPage = page;
+  renderViewer();
+
+  if (!$("lyricsViewer").open) $("lyricsViewer").showModal();
+  $("lyricsViewer").scrollTop = 0;
+}
+
+function renderViewer() {
+  if (!currentSong) return;
+
+  const song = currentSong;
+  const title = document.createElement("h2");
+  title.textContent = song.title;
+
+  const meta = document.createElement("p");
+  meta.className = "muted";
+  meta.textContent = [song.artist, song.album, song.language]
+    .filter(Boolean).join(" · ");
+
+  $("viewerHeader").replaceChildren(title, meta);
+  $("toggleFavorite").textContent = song.is_favorite ? "♥ 已收藏" : "♡ 收藏";
+
+  document.querySelectorAll("[data-lyric-page]").forEach(button => {
+    const active = button.dataset.lyricPage === currentPage;
+    button.classList.toggle("active", active);
+    button.setAttribute("aria-pressed", String(active));
+  });
+
+  $("lyricsContent").textContent =
+    song[lyricFields[currentPage]] || "此頁還沒有內容。";
+  $("lyricsContent").style.lineHeight = "var(--lyrics-line-height, 1.8)";
+
+  $("pageUpdated").textContent = song.updated_at
+    ? "歌曲最近更新：" + formatDate(song.updated_at)
+    : "";
+
+  $("viewerNotes").hidden =
+    currentPage !== "personal" || !song.personal_notes;
+  $("viewerNotes").style.whiteSpace = "pre-wrap";
+  $("viewerNotes").textContent = song.personal_notes || "";
+}
+
+document.querySelectorAll("[data-lyric-page]").forEach(button => {
+  button.onclick = () => {
+    if (!currentSong) return;
+    currentPage = button.dataset.lyricPage;
+    renderViewer();
+  };
+});
+
+$("closeViewer").onclick = () => $("lyricsViewer").close();
+
+$("editSong").onclick = () => {
+  if (currentSong) openSongEditor(currentSong);
+};
+
+$("toggleFavorite").onclick = async () => {
+  if (!user || !currentSong) return;
+  const owner = user.id;
+  const song = currentSong;
+
+  $("toggleFavorite").disabled = true;
+  const { data, error } = await db.from("lyric_songs")
+    .update({
+      is_favorite: !song.is_favorite,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", song.id).eq("user_id", owner).select().single();
+  $("toggleFavorite").disabled = false;
+
+  if (user?.id !== owner) return;
+  if (error) {
+    showNotice("收藏更新失敗：" + error.message);
+    return;
+  }
+
+  if (currentSong?.id === song.id) {
+    currentSong = data;
+    renderViewer();
+  }
+  await loadSongs();
+};
+
+function openLyricsEditor(pageType = currentPage) {
+  if (!currentSong) return;
+
+  currentPage = pageType;
+  $("lyricsEditorHeading").textContent =
+    "編輯「" + lyricLabels[pageType] + "」";
+  $("lyricsText").value =
+    currentSong[lyricFields[pageType]] || "";
+  $("lyricsEditorError").textContent = "";
+  $("lyricsEditor").showModal();
+}
+
+$("editLyrics").onclick = () => openLyricsEditor();
+
+$("closeLyricsEditor").onclick = () => {
+  $("lyricsEditor").close();
+};
+
+async function saveLyricsNow(showMessage = true) {
+  if (!user || !currentSong) return false;
+
+  const owner = user.id;
+  const song = currentSong;
+  const pageType = currentPage;
+  const field = lyricFields[pageType];
+  const content = $("lyricsText").value;
+  const oldContent = song[field] || "";
+
+  if (content === oldContent) return true;
+
+  $("saveLyrics").disabled = true;
+
+  if (oldContent.trim()) {
+    const historyResult = await db.from("lyric_history").insert({
+      user_id: owner,
+      song_id: song.id,
+      page_type: pageType,
+      content: oldContent
+    });
+
+    if (historyResult.error) {
+      $("lyricsEditorError").textContent =
+        "無法保存舊版本：" + historyResult.error.message;
+      $("saveLyrics").disabled = false;
+      return false;
+    }
+  }
+
+  const { data, error } = await db.from("lyric_songs")
+    .update({
+      [field]: content,
+      updated_at: new Date().toISOString()
+    })
+    .eq("id", song.id)
+    .eq("user_id", owner)
+    .select()
+    .single();
+
+  $("saveLyrics").disabled = false;
+
+  if (user?.id !== owner) return false;
+
+  if (error) {
+    $("lyricsEditorError").textContent =
+      "儲存失敗：" + error.message;
+    return false;
+  }
+
+  currentSong = data;
+  renderViewer();
+
+  if (showMessage) showNotice("歌詞已儲存");
+  await loadSongs();
+  return true;
+}
+
+$("saveLyrics").onclick = async () => {
+  if (await saveLyricsNow()) {
+    $("lyricsEditor").close();
+  }
+};
+
+$("lyricsText").addEventListener("input", () => {
+  clearTimeout(saveTimer);
+  $("lyricsEditorError").textContent = "正在自動儲存…";
+
+  saveTimer = setTimeout(async () => {
+    const saved = await saveLyricsNow(false);
+    $("lyricsEditorError").textContent =
+      saved ? "已自動儲存" : $("lyricsEditorError").textContent;
+  }, 1200);
+});
+
+$("insertHighlight").onclick = () => {
+  const box = $("lyricsText");
+  const start = box.selectionStart;
+  const end = box.selectionEnd;
+
+  if (start === end) {
+    $("lyricsEditorError").textContent =
+      "請先選取一段歌詞，再按螢光標記。";
+    return;
+  }
+
+  const selected = box.value.slice(start, end);
+  box.setRangeText(
+    "【" + selected + "】",
+    start,
+    end,
+    "select"
+  );
+  box.dispatchEvent(new Event("input"));
+};
+
+$("addAnnotation").onclick = async () => {
+  if (!user || !currentSong) return;
+
+  const box = $("lyricsText");
+  const selected = box.value.slice(
+    box.selectionStart,
+    box.selectionEnd
+  ).trim();
+
+  if (!selected) {
+    $("lyricsEditorError").textContent =
+      "請先在文字框選取要註解的歌詞。";
+    return;
+  }
+
+  const note = prompt("寫下這句歌詞的註解：");
+  if (note === null) return;
+
+  const { error } = await db.from("lyric_annotations").insert({
+    user_id: user.id,
+    song_id: currentSong.id,
+    page_type: currentPage,
+    selected_text: selected,
+    note
+  });
+
+  if (error) {
+    $("lyricsEditorError").textContent =
+      "註解儲存失敗：" + error.message;
+    return;
+  }
+
+  showNotice("註解已儲存");
+};
+
+$("addFavoriteLine").onclick = async () => {
+  if (!user || !currentSong) return;
+
+  const box = $("lyricsText");
+  const selected = box.value.slice(
+    box.selectionStart,
+    box.selectionEnd
+  ).trim();
+
+  if (!selected) {
+    $("lyricsEditorError").textContent =
+      "請先在文字框選取要收藏的句子。";
+    return;
+  }
+
+  const { error } = await db.from("favorite_lyric_lines").insert({
+    user_id: user.id,
+    song_id: currentSong.id,
+    page_type: currentPage,
+    lyric_text: selected
+  });
+
+  if (error) {
+    $("lyricsEditorError").textContent =
+      "收藏句子失敗：" + error.message;
+    return;
+  }
+
+  showNotice("歌詞句子已收藏");
+};
+
+async function renderFavoriteLines() {
+  if (!user) return;
+
+  const { data, error } = await db.from("favorite_lyric_lines")
+    .select("id, song_id, page_type, lyric_text, created_at")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  const area = $("favoriteLines");
+  area.replaceChildren();
+
+  if (error) {
+    area.append(emptyMessage("暫時無法讀取收藏句子"));
+    return;
+  }
+
+  if (!data?.length) {
+    area.append(emptyMessage("還沒有收藏的歌詞句子"));
+    return;
+  }
+
+  data.forEach(line => {
+    const song = songs.find(item => item.id === line.song_id);
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginBottom = "10px";
+
+    const quote = document.createElement("p");
+    quote.style.whiteSpace = "pre-wrap";
+    quote.textContent = line.lyric_text;
+
+    const caption = document.createElement("p");
+    caption.className = "muted";
+    caption.textContent =
+      (song?.title || "已刪除的歌曲") +
+      " · " + (lyricLabels[line.page_type] || "");
+
+    const remove = document.createElement("button");
+    remove.textContent = "移除收藏";
+    remove.onclick = async () => {
+      const { error: deleteError } = await db
+        .from("favorite_lyric_lines")
+        .delete()
+        .eq("id", line.id)
+        .eq("user_id", user.id);
+
+      if (deleteError) {
+        showNotice("移除失敗");
+        return;
+      }
+
+      renderFavoriteLines();
+    };
+
+    card.append(quote, caption, remove);
+    area.append(card);
+  });
+}
+
+function lyricText(song, pageType) {
+  return song?.[lyricFields[pageType]] || "此頁沒有內容。";
+}
+
+function compareTitle(pageType) {
+  return lyricLabels[pageType] || "歌詞";
+}
+
+function renderCompare() {
+  if (!currentSong) return;
+
+  const left = $("compareLeft").value;
+  const right = $("compareRight").value;
+  const area = $("compareColumns");
+
+  area.replaceChildren();
+
+  [left, right].forEach(pageType => {
+    const column = document.createElement("section");
+    column.className = "card";
+    column.style.flex = "1";
+    column.style.minWidth = "0";
+
+    const heading = document.createElement("h3");
+    heading.textContent = compareTitle(pageType);
+
+    const content = document.createElement("div");
+    content.className = "lyrics compareText";
+    content.textContent = lyricText(currentSong, pageType);
+    content.style.maxHeight = "55vh";
+    content.style.overflow = "auto";
+
+    column.append(heading, content);
+    area.append(column);
+  });
+
+  const columns = [...area.querySelectorAll(".compareText")];
+
+  if ($("syncScroll").checked && columns.length === 2) {
+    let locking = false;
+
+    columns[0].onscroll = () => {
+      if (locking) return;
+      locking = true;
+      const first = columns[0];
+      const second = columns[1];
+      const ratio = first.scrollTop /
+        Math.max(first.scrollHeight - first.clientHeight, 1);
+
+      second.scrollTop =
+        ratio * (second.scrollHeight - second.clientHeight);
+
+      requestAnimationFrame(() => {
+        locking = false;
+      });
+    };
+
+    columns[1].onscroll = () => {
+      if (locking) return;
+      locking = true;
+      const first = columns[0];
+      const second = columns[1];
+      const ratio = second.scrollTop /
+        Math.max(second.scrollHeight - second.clientHeight, 1);
+
+      first.scrollTop =
+        ratio * (first.scrollHeight - first.clientHeight);
+
+      requestAnimationFrame(() => {
+        locking = false;
+      });
+    };
+  }
+}
+
+$("openCompare").onclick = () => {
+  if (!currentSong) return;
+  renderCompare();
+  $("compareDialog").showModal();
+};
+
+$("closeCompare").onclick = () => {
+  $("compareDialog").close();
+};
+
+$("compareLeft").onchange = renderCompare;
+$("compareRight").onchange = renderCompare;
+$("syncScroll").onchange = renderCompare;
+
+$("createPlaylist").onclick = async () => {
+  if (!user) return;
+
+  const name = prompt("請輸入歌單名稱：");
+  if (name === null) return;
+
+  const cleanName = name.trim();
+
+  if (!cleanName) {
+    showNotice("歌單名稱不能留空");
+    return;
+  }
+
+  const description = prompt("歌單說明，可留空：") || "";
+
+  const { error } = await db.from("lyric_playlists").insert({
+    user_id: user.id,
+    name: cleanName,
+    description: description.trim()
+  });
+
+  if (error) {
+    showNotice(
+      error.code === "23505"
+        ? "已有同名歌單"
+        : "建立歌單失敗"
+    );
+    return;
+  }
+
+  showNotice("歌單已建立");
+  await renderPlaylists();
+};
+
+async function renderPlaylists() {
+  if (!user) return;
+
+  const area = $("playlists");
+  area.replaceChildren();
+
+  const { data, error } = await db.from("lyric_playlists")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    area.append(emptyMessage("暫時無法讀取歌單"));
+    return;
+  }
+
+  if (!data?.length) {
+    area.append(emptyMessage("還沒有歌單"));
+    return;
+  }
+
+  for (const playlist of data) {
+    const card = document.createElement("div");
+    card.className = "card";
+    card.style.marginBottom = "12px";
+
+    const title = document.createElement("h3");
+    title.textContent = playlist.name;
+
+    const description = document.createElement("p");
+    description.className = "muted";
+    description.textContent =
+      playlist.description || "沒有歌單說明";
+
+    const open = document.createElement("button");
+    open.textContent = "查看歌單";
+    open.onclick = () => openPlaylist(playlist);
+
+    const remove = document.createElement("button");
+    remove.textContent = "刪除";
+    remove.style.marginLeft = "8px";
+    remove.onclick = async () => {
+      if (!confirm(`確定刪除「${playlist.name}」嗎？`)) {
+        return;
+      }
+
+      const { error: deleteError } = await db
+        .from("lyric_playlists")
+        .delete()
+        .eq("id", playlist.id)
+        .eq("user_id", user.id);
+
+      if (deleteError) {
+        showNotice("刪除歌單失敗");
+        return;
+      }
+
+      showNotice("歌單已刪除");
+      renderPlaylists();
+    };
+
+    card.append(title, description, open, remove);
+    area.append(card);
+  }
+}
+
+async function openPlaylist(playlist) {
+  if (!user) return;
+
+  const { data, error } = await db
+    .from("lyric_playlist_songs")
+    .select("song_id")
+    .eq("playlist_id", playlist.id)
+    .eq("user_id", user.id);
+
+  if (error) {
+    showNotice("無法讀取歌單");
+    return;
+  }
+
+  const ids = new Set((data || []).map(item => item.song_id));
+  const list = songs.filter(song => ids.has(song.id));
+
+  const area = $("playlists");
+  area.replaceChildren();
+
+  const heading = document.createElement("h2");
+  heading.textContent = playlist.name;
+
+  const back = document.createElement("button");
+  back.textContent = "‹ 返回歌單";
+  back.onclick = renderPlaylists;
+
+  const grid = document.createElement("div");
+  grid.className = "grid";
+
+  if (!list.length) {
+    grid.append(emptyMessage("這個歌單還沒有歌曲"));
+  } else {
+    list.forEach(song => grid.append(songCard(song)));
+  }
+
+  area.append(back, heading, grid);
+}
+
+function exportData() {
+  const data = songs.map(song => ({
+    title: song.title,
+    artist: song.artist,
+    album: song.album,
+    language: song.language,
+    release_date: song.release_date,
+    original_lyrics: song.original_lyrics,
+    machine_translation: song.machine_translation,
+    personal_translation: song.personal_translation,
+    personal_notes: song.personal_notes,
+    is_favorite: song.is_favorite,
+    updated_at: song.updated_at
+  }));
+
+  const text = JSON.stringify(data, null, 2);
+  const blob = new Blob([text], {
+    type: "application/json;charset=utf-8"
+  });
+
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = "lyric-space-backup.json";
+  link.click();
+
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+  showNotice("資料已匯出");
+}
+
+$("exportData").onclick = exportData;
+
+document.querySelector('[data-page="favorites"]').onclick =
+  async () => {
+    showPage("favorites");
+    await renderFavoriteLines();
+  };
+
+document.querySelector('[data-page="playlists"]').onclick =
+  async () => {
+    showPage("playlists");
+    await renderPlaylists();
+  };
+
+$("lyricsViewer").addEventListener("close", () => {
+  currentSong = null;
+});
+
+document.addEventListener("visibilitychange", () => {
+  if (!document.hidden && user) loadSongs();
+});
+
+renderAll();
+</script>
+</body>
+</html>
